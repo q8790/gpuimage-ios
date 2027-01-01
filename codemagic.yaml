@@ -14,18 +14,18 @@ workflows:
           set -ex
           cd "$CM_BUILD_DIR"
           xcodegen generate --spec project.yml
-          test -f GPUImage.xcodeproj/project.pbxproj
+          test -f GPUImageDemo.xcodeproj/project.pbxproj
       - name: Build unsigned IPA (arm64, iOS 16.0)
         script: |
           set -ex
           cd "$CM_BUILD_DIR"
-          xcodebuild -project GPUImage.xcodeproj -scheme GPUImage \
+          xcodebuild -project GPUImageDemo.xcodeproj -scheme GPUImageDemo \
             -configuration Release -sdk iphoneos \
             -destination 'generic/platform=iOS' \
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
             clean build
-          APP_PATH="$CM_BUILD_DIR/build/Build/Products/Release-iphoneos/GPUImage.app"
+          APP_PATH="$CM_BUILD_DIR/build/Build/Products/Release-iphoneos/GPUImageDemo.app"
           test -d "$APP_PATH"
           /usr/bin/python3 - "$APP_PATH/Info.plist" "$CM_BUILD_DIR/GPUImageApp/Info.plist" <<'PY'
           import plistlib, sys
@@ -46,7 +46,7 @@ workflows:
           cd "$(dirname "$APP_PATH")"
           rm -rf Payload
           mkdir Payload
-          cp -R GPUImage.app Payload/
+          cp -R GPUImageDemo.app Payload/GPUImage.app
           zip -qry GPUImage-unsigned.ipa Payload
           cp GPUImage-unsigned.ipa "$CM_BUILD_DIR/GPUImage-unsigned.ipa"
           ls -lh "$CM_BUILD_DIR/GPUImage-unsigned.ipa"
