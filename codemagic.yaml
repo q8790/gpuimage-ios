@@ -1,0 +1,54 @@
+workflows:
+  gpuimage-ios16-ipa:
+    name: GPUImage (iOS 16+ unsigned IPA for TrollStore)
+    max_build_duration: 60
+    environment:
+      xcode: latest
+    scripts:
+      - name: Install XcodeGen
+        script: |
+          set -ex
+          brew install xcodegen
+      - name: Generate Xcode project
+        script: |
+          set -ex
+          cd "$CM_BUILD_DIR"
+          xcodegen generate --spec project.yml
+          test -f GPUImage.xcodeproj/project.pbxproj
+      - name: Build unsigned IPA (arm64, iOS 16.0)
+        script: |
+          set -ex
+          cd "$CM_BUILD_DIR"
+          xcodebuild -project GPUImage.xcodeproj -scheme GPUImage \
+            -configuration Release -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            clean build
+          APP_PATH="$CM_BUILD_DIR/build/Build/Products/Release-iphoneos/GPUImage.app"
+          test -d "$APP_PATH"
+          /usr/bin/python3 - "$APP_PATH/Info.plist" "$CM_BUILD_DIR/GPUImageApp/Info.plist" <<'PY'
+          import plistlib, sys
+          out, src = sys.argv[1], sys.argv[2]
+          with open(out, 'rb') as f: built = plistlib.load(f)
+          with open(src, 'rb') as f: custom = plistlib.load(f)
+          generated = {'CFBundleExecutable','CFBundleIdentifier','CFBundleName',
+                       'CFBundlePackageType','CFBundleInfoDictionaryVersion',
+                       'CFBundleSupportedPlatforms','CFBundleVersion',
+                       'CFBundleShortVersionString','MinimumOSVersion',
+                       'UIDeviceFamily','UIRequiredDeviceCapabilities'}
+          for k, v in custom.items():
+              if k not in generated:
+                  built[k] = v
+          with open(out, 'wb') as f: plistlib.dump(built, f)
+          print('merged Info.plist keys:', sorted(built.keys()))
+          PY
+          cd "$(dirname "$APP_PATH")"
+          rm -rf Payload
+          mkdir Payload
+          cp -R GPUImage.app Payload/
+          zip -qry GPUImage-unsigned.ipa Payload
+          cp GPUImage-unsigned.ipa "$CM_BUILD_DIR/GPUImage-unsigned.ipa"
+          ls -lh "$CM_BUILD_DIR/GPUImage-unsigned.ipa"
+    artifacts:
+      - GPUImage-unsigned.ipa
