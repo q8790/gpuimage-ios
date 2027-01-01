@@ -70,8 +70,7 @@ enum FilterCatalog {
              param: "强度", range: 0.0...1.0, def: 1.0) { $0.intensity = $1 },
         item("missetikate", "Miss Etikate", "胶片", { MissEtikateFilter() },
              param: "强度", range: 0.0...1.0, def: 1.0) { $0.intensity = $1 },
-        item("softelegance", "Soft Elegance", "胶片", { SoftElegance() },
-             param: "强度", range: 0.0...1.0, def: 1.0) { $0.intensity = $1 },
+        item("softelegance", "Soft Elegance", "胶片", { SoftElegance() }),
         item("sepia", "棕褐复古", "胶片", { SepiaToneFilter() }),
         item("monochrome", "黑白", "胶片", { MonochromeFilter() },
              param: "强度", range: 0.0...1.0, def: 1.0) { $0.intensity = $1 },
@@ -94,7 +93,7 @@ enum FilterCatalog {
              param: "模糊半径", range: 0.0...20.0, def: 2.0) { $0.blurRadiusInPixels = $1 },
         item("pixellate", "像素化", "特效", { Pixellate() },
              param: "像素大小", range: 0.002...0.08, def: 0.015) { $0.fractionalWidthOfAPixel = $1 },
-        item("halftone", "半色调", "特效", { HalfTone() },
+        item("halftone", "半色调", "特效", { Halftone() },
              param: "网点大小", range: 0.004...0.06, def: 0.012) { $0.fractionalWidthOfAPixel = $1 },
         item("swirl", "漩涡", "特效", { SwirlDistortion() },
              param: "角度", range: -6.0...6.0, def: 1.5) { $0.angle = $1 },
@@ -104,7 +103,7 @@ enum FilterCatalog {
              param: "强度", range: 0.0...0.5, def: 0.1) { $0.blurSize = $1 },
 
         // 艺术
-        item("sketch", "素描", "艺术", { Sketch() },
+        item("sketch", "素描", "艺术", { SketchFilter() },
              param: "线条强度", range: 0.0...3.0, def: 1.0) { $0.edgeStrength = $1 },
         item("toon", "卡通", "艺术", { ToonFilter() },
              param: "色阶", range: 2.0...20.0, def: 10.0) { $0.quantizationLevels = $1 },
