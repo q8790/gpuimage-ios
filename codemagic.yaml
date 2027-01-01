@@ -5,6 +5,10 @@ workflows:
     environment:
       xcode: latest
     scripts:
+      - name: Metal toolchain
+        script: |
+          set -ex
+          xcrun -sdk iphoneos metal --version || xcodebuild -downloadComponent MetalToolchain
       - name: Install XcodeGen
         script: |
           set -ex
